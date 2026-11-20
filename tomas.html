@@ -4,11 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>DickObraz | Tomáš Horych</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/style.css">
+    <meta name="theme-color" content="#1A1A1A">
+    <link rel="preload" href="/assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/novy.css">
 
     <!-- Meta Pixel -->
     <script>
@@ -38,19 +36,19 @@
         });
     </script>
 </head>
-<body data-page="tomas" class="text-gray-900 flex flex-col items-center p-6 min-h-screen">
+<body data-page="tomas">
 
     <div id="lilek-layer"></div>
 
-    <button id="gyro-btn" onclick="requestGyroPermission()" class="bg-gray-200 px-3 py-1 rounded-full uppercase font-bold">
+    <button id="gyro-btn" onclick="requestGyroPermission()">
         📳 Zapnout pohyb
     </button>
 
     <div id="doodle-char">🍆</div>
 
-    <div id="page-content" class="w-full flex flex-col items-center"></div>
+    <main id="page-content"></main>
 
     <script src="/assets/config.js"></script>
-    <script src="/assets/app.js"></script>
+    <script src="/assets/novy.js"></script>
 </body>
 </html>

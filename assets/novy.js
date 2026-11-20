@@ -1,0 +1,365 @@
+// Vykreslení pro links.dickobraz.cz a tomas.dickobraz.cz (vzhled jako Black Friday landing).
+// Měření, UTM, počítadlo kliků i odesílání e-mailu jsou stejné jako v app.js.
+(function () {
+    'use strict';
+
+    var page = document.body.getAttribute('data-page');
+    var pageConfig = window.SITE_CONFIG.pages[page];
+    if (!pageConfig) {
+        console.error('Neznámá stránka: ' + page);
+        return;
+    }
+
+    // Některé stránky (zatím jen X) mají víc jazykových variant obsahu -
+    // "config" níže je vždy ta aktuálně vybraná (jazyková) verze.
+    var LANG_KEY = 'dickobraz_bio_lang';
+    var currentLang = null;
+    if (pageConfig.languages) {
+        currentLang = pageConfig.defaultLanguage;
+        try {
+            var savedLang = localStorage.getItem(LANG_KEY);
+            if (savedLang && pageConfig.languages[savedLang]) currentLang = savedLang;
+        } catch (e) {}
+    }
+
+    var config;
+    function resolveConfig() {
+        if (pageConfig.languages) {
+            config = Object.assign({ utmCampaign: pageConfig.utmCampaign }, pageConfig.languages[currentLang]);
+            document.documentElement.lang = currentLang;
+        } else {
+            config = pageConfig;
+        }
+    }
+    resolveConfig();
+
+    var TRACKED_HOSTS = [
+        'dickobraz.cz', 'www.dickobraz.cz',
+        'dickobraz.com', 'www.dickobraz.com',
+        'kartybezcenzury.cz', 'www.kartybezcenzury.cz'
+    ];
+    var UTM_SOURCE = page === 'x' ? 'x' : 'instagram';
+
+    // ---------- UTM ----------
+    function withUtm(url, id) {
+        var u;
+        try {
+            u = new URL(url, window.location.href);
+        } catch (e) {
+            return url;
+        }
+        if (TRACKED_HOSTS.indexOf(u.hostname) === -1) return url;
+        u.searchParams.set('utm_source', UTM_SOURCE);
+        u.searchParams.set('utm_medium', 'bio');
+        u.searchParams.set('utm_campaign', config.utmCampaign);
+        u.searchParams.set('utm_content', id);
+        return u.toString();
+    }
+
+    // ---------- Session ID pro vlastní počítadlo ----------
+    function getSessionId() {
+        var key = 'dickobraz_bio_session';
+        try {
+            var s = sessionStorage.getItem(key);
+            if (!s) {
+                s = (window.crypto && crypto.randomUUID)
+                    ? crypto.randomUUID()
+                    : (Date.now().toString(36) + Math.random().toString(36).slice(2));
+                sessionStorage.setItem(key, s);
+            }
+            return s;
+        } catch (e) {
+            return 'no-session-storage';
+        }
+    }
+
+    function sendKlik(linkId) {
+        var payload = JSON.stringify({ link_id: linkId, bio_page: page, session: getSessionId() });
+        try {
+            navigator.sendBeacon('/api/klik', new Blob([payload], { type: 'application/json' }));
+        } catch (e) { /* tiché selhání, měření nesmí nic rozbít */ }
+    }
+
+    function trackClick(id) {
+        try { if (window.fbq) fbq('trackCustom', 'BioClick', { odkaz: id, stranka: page }); } catch (e) {}
+        try { if (window.gtag) gtag('event', 'bio_click', { link_id: id, bio_page: page }); } catch (e) {}
+        sendKlik(id);
+    }
+
+    // ---------- Vykreslení obsahu (vzhled jako Black Friday landing) ----------
+    function el(tag, className, html) {
+        var e = document.createElement(tag);
+        if (className) e.className = className;
+        if (html !== undefined) e.innerHTML = html;
+        return e;
+    }
+
+    var hlaskaCas = 0;
+    function hlaska(text) {
+        var h = document.querySelector('.hlaska');
+        if (!h) { h = el('div', 'hlaska'); h.setAttribute('role', 'status'); document.body.appendChild(h); }
+        h.textContent = text;
+        h.classList.add('uka');
+        clearTimeout(hlaskaCas);
+        hlaskaCas = setTimeout(function () { h.classList.remove('uka'); }, 2400);
+    }
+
+    function zkopiruj(text) {
+        var ok = false;
+        try {
+            var t = document.createElement('textarea');
+            t.value = text; t.readOnly = true;
+            t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+            document.body.appendChild(t);
+            t.select(); t.setSelectionRange(0, 99);
+            ok = document.execCommand('copy');
+            t.remove();
+        } catch (e) {}
+        if (!ok && navigator.clipboard) { navigator.clipboard.writeText(text).catch(function () {}); ok = true; }
+        return ok;
+    }
+
+    function renderPaska(root) {
+        var txt = 'DickObraz · 18+ · Sprostý dárky · ';
+        var p = el('div', 'paska');
+        p.setAttribute('aria-hidden', 'true');
+        p.appendChild(el('div', '', new Array(9).join(txt)));
+        document.body.insertBefore(p, root);
+    }
+
+    function renderHero(root) {
+        var wrap = el('header', 'hero');
+        if (config.hero.image) {
+            var foto = el('div', 'foto');
+            var img = el('img');
+            img.src = config.hero.image;
+            img.alt = 'Tomáš Horych';
+            foto.appendChild(img);
+            foto.appendChild(el('span', '', '🍆'));
+            wrap.appendChild(foto);
+        }
+        var nadpis = config.hero.title === 'DickObraz' ? 'Dick<b>Obraz</b>' : config.hero.title;
+        wrap.appendChild(el('h1', 'anton', nadpis));
+        wrap.appendChild(el('p', '', config.hero.description));
+        wrap.appendChild(el('span', 'vek', '18+'));
+        root.appendChild(wrap);
+    }
+
+    function kodBox(discount) {
+        var b = el('button', 'kod', '<b>' + discount.code + '</b><small>' + discount.label + '<br>ťukni a zkopíruj</small>');
+        b.type = 'button';
+        b.addEventListener('click', function () {
+            if (zkopiruj(discount.code)) {
+                hlaska('Kód ' + discount.code + ' je zkopírovaný');
+                b.classList.remove('ok'); void b.offsetWidth; b.classList.add('ok');
+            }
+        });
+        return b;
+    }
+
+    function emailCaptureBox(capture) {
+        var wrap = el('form', 'mail');
+        wrap.appendChild(el('h2', 'anton', capture.title));
+        if (capture.description) wrap.appendChild(el('p', '', capture.description));
+
+        var row = el('div', 'radek');
+        var input = document.createElement('input');
+        input.type = 'email';
+        input.required = true;
+        input.autocomplete = 'email';
+        input.placeholder = 'tvuj@email.cz';
+        input.setAttribute('aria-label', 'Tvůj e-mail');
+        var btn = document.createElement('button');
+        btn.type = 'submit';
+        btn.textContent = 'Chci slevu';
+        row.appendChild(input);
+        row.appendChild(btn);
+        wrap.appendChild(row);
+        var msg = el('p', 'zprava', '');
+        wrap.appendChild(msg);
+
+        wrap.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var email = input.value.trim();
+            if (!email) return;
+            btn.disabled = true;
+            input.disabled = true;
+            btn.textContent = 'Posílám…';
+            msg.textContent = '';
+            msg.className = 'zprava';
+
+            fetch('/api/subscribe', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: email, bio_page: page })
+            })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('subscribe failed');
+                    return res.json();
+                })
+                .then(function () {
+                    trackClick(capture.id || 'email-capture');
+                    wrap.innerHTML = '';
+                    wrap.appendChild(el('p', 'hotovo', '✅ Hotovo! Slevu ti za chvíli pošlu na e-mail.'));
+                })
+                .catch(function () {
+                    btn.disabled = false;
+                    input.disabled = false;
+                    btn.textContent = 'Chci slevu';
+                    msg.className = 'zprava chyba';
+                    msg.textContent = 'Něco se nepovedlo, zkus to prosím znovu.';
+                });
+        });
+        return wrap;
+    }
+
+    function renderDiscount(root) {
+        if (config.emailCapture) root.appendChild(emailCaptureBox(config.emailCapture));
+        else if (config.discount) root.appendChild(kodBox(config.discount));
+    }
+
+    function renderLinks(root) {
+        var list = el('nav', 'odkazy');
+        config.links.forEach(function (link) {
+            var a = document.createElement('a');
+            a.href = link.noUtm ? link.url : withUtm(link.url, link.id);
+            a.target = '_blank';
+            a.rel = 'noopener';
+            // Odkazy mimo DickObraz (rozhovor, knížka, partneři) jsou tmavé, ať se odliší.
+            a.className = 'odkaz' + (link.noUtm || link.color ? ' tmavy' : '');
+            if (link.img) {
+                var img = el('img');
+                img.src = link.img;
+                img.alt = '';
+                img.loading = 'lazy';
+                a.appendChild(img);
+            }
+            a.appendChild(el('span', 't', link.title));
+            a.appendChild(el('span', 's', '→'));
+            a.addEventListener('click', function () { trackClick(link.id); });
+            list.appendChild(a);
+            if (link.discount) list.appendChild(kodBox(link.discount));
+        });
+        root.appendChild(list);
+    }
+
+    function renderFooter(root) {
+        if (config.footerLink) {
+            var a = document.createElement('a');
+            a.href = withUtm(config.footerLink.url, config.footerLink.id);
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.className = 'eshop';
+            a.textContent = config.footerLink.label;
+            a.addEventListener('click', function () { trackClick(config.footerLink.id); });
+            root.appendChild(a);
+        }
+        root.appendChild(el('footer', '', 'Made by DickObraz © 2026'));
+    }
+
+    function render() {
+        var root = document.getElementById('page-content');
+        root.innerHTML = '';
+        renderHero(root);
+        renderDiscount(root);
+        renderLinks(root);
+        renderFooter(root);
+    }
+
+    // ---------- Padající lilky + hra na naklánění ----------
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function createEggplantRain() {
+        var container = document.getElementById('lilek-layer');
+        if (!container) return;
+
+        var isMobile = window.innerWidth <= 640;
+        var bgCount = isMobile ? 25 : 100;
+        var fgCount = isMobile ? 18 : 80;
+
+        for (var i = 0; i < bgCount; i++) {
+            var epBg = document.createElement('div');
+            epBg.innerText = '🍆';
+            epBg.className = 'falling-eggplant falling-eggplant-bg';
+            epBg.style.left = Math.random() * 100 + 'vw';
+            epBg.style.fontSize = Math.random() * 20 + 20 + 'px';
+            epBg.style.animationDuration = Math.random() * 2.5 + 2.5 + 's';
+            epBg.style.animationDelay = Math.random() * 2 + 's';
+            container.appendChild(epBg);
+            epBg.addEventListener('animationend', function () { this.remove(); });
+        }
+
+        for (var j = 0; j < fgCount; j++) {
+            var epFg = document.createElement('div');
+            epFg.innerText = '🍆';
+            epFg.className = 'falling-eggplant falling-eggplant-fg';
+            epFg.style.left = Math.random() * 100 + 'vw';
+            epFg.style.fontSize = Math.random() * 30 + 40 + 'px';
+            epFg.style.animationDuration = Math.random() * 1.5 + 1 + 's';
+            epFg.style.animationDelay = Math.random() * 2 + 's';
+            container.appendChild(epFg);
+            epFg.addEventListener('animationend', function () { this.remove(); });
+        }
+
+        setTimeout(function () {
+            var mainChar = document.getElementById('doodle-char');
+            if (!mainChar) return;
+            mainChar.style.opacity = '1';
+            startMainGameLogic();
+        }, 2500);
+    }
+
+    var doodle, posY = 0, posX = 0, targetPosX = 0, velocityY = 0;
+    var gravity = 0.4, jumpStrength = -10, gameActive = false;
+
+    function startMainGameLogic() {
+        gameActive = true;
+        update();
+    }
+
+    function update() {
+        if (!gameActive) return;
+        velocityY += gravity;
+        posY += velocityY;
+        if (posY > 0) { posY = 0; velocityY = jumpStrength * 0.6; }
+        posX += (targetPosX - posX) * 0.1;
+        var limit = (window.innerWidth / 2) - 40;
+        posX = Math.max(-limit, Math.min(limit, posX));
+        doodle.style.transform = 'translate(calc(-50% + ' + posX + 'px), ' + posY + 'px)';
+        requestAnimationFrame(update);
+    }
+
+    function handleOrientation(event) {
+        if (!gameActive) return;
+        var tilt = event.gamma;
+        targetPosX = tilt * 6;
+    }
+
+    window.requestGyroPermission = function () {
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+            DeviceOrientationEvent.requestPermission().then(function (permissionState) {
+                if (permissionState === 'granted') {
+                    window.addEventListener('deviceorientation', handleOrientation);
+                    document.getElementById('gyro-btn').style.display = 'none';
+                }
+            }).catch(function (error) { console.error(error); });
+        } else {
+            window.addEventListener('deviceorientation', handleOrientation);
+            document.getElementById('gyro-btn').style.display = 'none';
+        }
+    };
+
+    window.addEventListener('touchstart', function () { if (gameActive) velocityY = jumpStrength; });
+    window.addEventListener('mousedown', function () { if (gameActive) velocityY = jumpStrength; });
+
+    // ---------- Start ----------
+    window.addEventListener('DOMContentLoaded', function () {
+        renderPaska(document.getElementById('page-content'));
+        render();
+        doodle = document.getElementById('doodle-char');
+        sendKlik('pageview');
+        if (!reducedMotion) {
+            createEggplantRain();
+        }
+    });
+})();
