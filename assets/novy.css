@@ -47,6 +47,19 @@ button,input{font:inherit;color:inherit}
 .mail .zprava.chyba{color:#ff7a7a}
 .mail .hotovo{font-weight:700;color:var(--y)}
 
+/* Black Friday */
+.bf{margin-top:30px;position:relative;background:var(--k2);border:3px solid var(--y);border-radius:18px;padding:22px 18px 18px;text-align:center;box-shadow:0 0 40px rgba(255,208,0,.18)}
+.bf-stitek{position:absolute;top:-13px;left:50%;transform:translateX(-50%) rotate(-3deg);background:var(--y);color:#111;border-radius:99px;padding:3px 12px;font:700 11px/1.3 Poppins,sans-serif;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+.bf h2{font-size:clamp(40px,12vw,54px);color:#fff}
+.bf h2 b{color:var(--y);font-weight:400}
+.bf p{margin-top:10px;font-size:14px;color:#cfcfcf}
+.bf .kod{margin-top:16px}
+.bf .kod.velky b{font-size:38px}
+.bf .kod.velky small{font-size:11px}
+.bf-cas b{font-family:Anton,AntonZaloha,sans-serif;font-weight:400;font-size:22px;color:var(--y);letter-spacing:.05em;font-variant-numeric:tabular-nums;margin-left:4px}
+.bf-cta{display:flex;align-items:center;justify-content:center;margin-top:14px;min-height:56px;background:var(--y);color:#111;border-radius:14px;font-family:Anton,AntonZaloha,sans-serif;font-size:23px;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 5px 0 var(--yt);transition:transform .08s,box-shadow .08s}
+.bf-cta:active{transform:translateY(4px);box-shadow:0 1px 0 var(--yt)}
+
 /* odkazy */
 .odkazy{display:flex;flex-direction:column;gap:14px;margin-top:30px}
 .odkazy-nadpis{font-size:30px;margin-top:34px;margin-bottom:-14px}

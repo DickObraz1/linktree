@@ -36,7 +36,8 @@
     var TRACKED_HOSTS = [
         'dickobraz.cz', 'www.dickobraz.cz',
         'dickobraz.com', 'www.dickobraz.com',
-        'kartybezcenzury.cz', 'www.kartybezcenzury.cz'
+        'kartybezcenzury.cz', 'www.kartybezcenzury.cz',
+        'blackfriday.dickobraz.cz'
     ];
     var UTM_SOURCE = page === 'x' ? 'x' : 'instagram';
 
@@ -119,8 +120,12 @@
         return ok;
     }
 
+    var BF = window.SITE_CONFIG.blackFriday;
+    var bfKonec = BF ? new Date(BF.konec).getTime() : 0;
+    function bfBezi() { return !!(BF && BF.zapnuto && Date.now() < bfKonec); }
+
     function renderPaska(root) {
-        var txt = 'DickObraz · 18+ · Sprostý dárky · ';
+        var txt = bfBezi() ? 'Black Friday · −25 % na všechno · Pozor sleva · ' : 'DickObraz · 18+ · Sprostý dárky · ';
         var p = el('div', 'paska');
         p.setAttribute('aria-hidden', 'true');
         p.appendChild(el('div', '', new Array(9).join(txt)));
@@ -213,7 +218,45 @@
         return wrap;
     }
 
+    function dve(n) { return (n < 10 ? '0' : '') + n; }
+    function odpocet(cil) {
+        function tik() {
+            var z = Math.max(0, bfKonec - Date.now());
+            if (!z) { location.reload(); return; }
+            var d = Math.floor(z / 864e5), h = Math.floor(z / 36e5) % 24, m = Math.floor(z / 6e4) % 60, s = Math.floor(z / 1e3) % 60;
+            cil.textContent = (d ? d + ' d ' : '') + dve(h) + ':' + dve(m) + ':' + dve(s);
+        }
+        tik();
+        setInterval(tik, 1000);
+    }
+
+    function bfBox() {
+        var wrap = el('section', 'bf');
+        wrap.appendChild(el('div', 'bf-stitek', 'Právě teď'));
+        wrap.appendChild(el('h2', 'anton', 'Black Friday.<br><b>−25 % na všechno.</b>'));
+        wrap.appendChild(el('p', '', 'Zadej kód v košíku. Platí na celý e-shop kromě balíčků.'));
+        var kod = kodBox({ code: BF.kod, label: 'Slevový kód' });
+        kod.classList.add('velky');
+        wrap.appendChild(kod);
+        var cas = el('p', 'bf-cas', 'Končí za <b></b>');
+        wrap.appendChild(cas);
+        odpocet(cas.querySelector('b'));
+        var a = document.createElement('a');
+        a.href = withUtm(BF.url, 'black-friday');
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.className = 'bf-cta';
+        a.textContent = 'Vybrat dárek se slevou →';
+        a.addEventListener('click', function () {
+            if (zkopiruj(BF.kod)) hlaska('Kód ' + BF.kod + ' je zkopírovaný, vlož ho v košíku');
+            trackClick('black-friday');
+        });
+        wrap.appendChild(a);
+        return wrap;
+    }
+
     function renderDiscount(root) {
+        if (bfBezi()) { root.appendChild(bfBox()); return; }
         if (config.emailCapture) root.appendChild(emailCaptureBox(config.emailCapture));
         else if (config.discount) root.appendChild(kodBox(config.discount));
     }
@@ -236,7 +279,11 @@
             }
             a.appendChild(el('span', 't', link.title));
             a.appendChild(el('span', 's', '→'));
-            a.addEventListener('click', function () { trackClick(link.id); });
+            var doEshopu = !link.noUtm && !link.color && /dickobraz\.cz/.test(link.url);
+            a.addEventListener('click', function () {
+                if (doEshopu && bfBezi() && zkopiruj(BF.kod)) hlaska('Kód ' + BF.kod + ' je zkopírovaný, vlož ho v košíku');
+                trackClick(link.id);
+            });
             list.appendChild(a);
             if (link.discount) list.appendChild(kodBox(link.discount));
         });

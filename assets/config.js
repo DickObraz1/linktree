@@ -3,6 +3,15 @@
 // Pole "id" se používá do UTM parametrů a do měření kliků - NIKDY neměnit
 // u existujících odkazů, jinak se rozbije srovnání dat v čase.
 window.SITE_CONFIG = {
+    // Black Friday na links. a tomas. (stránka pro X ho neukazuje).
+    // Do "konec" se místo formuláře na e-mail ukazuje kód ke zkopírování.
+    // Po konci se stránka sama vrátí k formuláři. Vypnout dřív: zapnuto: false.
+    blackFriday: {
+        zapnuto: true,
+        kod: 'BLACK25',
+        konec: '2026-11-29T23:59:59+01:00',
+        url: 'https://blackfriday.dickobraz.cz/'
+    },
     pages: {
         // links.dickobraz.cz - mluví značka, ne osoba
         znacka: {
@@ -23,12 +32,6 @@ window.SITE_CONFIG = {
                     title: 'Pinďouří omalovánky',
                     url: 'https://www.dickobraz.cz/p/omalovanky-pro-dospele-dickobraz#130',
                     img: 'https://dickobraz-cz.s51.cdn-upgates.com/_cache/6/c/6c4b132468fe78c4b21c948b9430718b-dickobraz2.jpg'
-                },
-                {
-                    id: 'clanek-kuba',
-                    title: 'Rozhovor s Jakem',
-                    url: 'https://www.dickobraz.cz/a/rozhovor-kuba-dominant',
-                    img: 'https://dickobraz-cz.s51.cdn-upgates.com/_cache/6/5/65e823d3282577bbd52e4e0694119018-kuba-dotekerota-1.jpg'
                 },
                 {
                     id: 'odnasravaci',
