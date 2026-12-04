@@ -68,6 +68,7 @@ button,input{font:inherit;color:inherit}
 .odkaz:nth-child(even){transform:rotate(.6deg)}
 .odkaz:active{transform:translateY(4px);box-shadow:0 1px 0 var(--yt)}
 .odkaz img{width:56px;height:56px;flex:none;object-fit:cover;border-radius:10px;border:2px solid #111;background:#fff}
+.odkaz .emoji{width:56px;height:56px;flex:none;display:flex;align-items:center;justify-content:center;font-size:50px;line-height:1;transform:rotate(-12deg);filter:drop-shadow(2px 3px 0 rgba(0,0,0,.35))}
 .odkaz .t{flex:1;font-family:Anton,AntonZaloha,sans-serif;font-size:21px;line-height:1.05;letter-spacing:.03em;text-transform:uppercase}
 .odkaz .s{flex:none;font-family:Anton,AntonZaloha,sans-serif;font-size:24px}
 .odkaz.tmavy{background:var(--k3);color:#fff;box-shadow:0 5px 0 #000;border:2px solid #333}

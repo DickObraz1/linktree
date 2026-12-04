@@ -31,7 +31,7 @@ window.SITE_CONFIG = {
                     id: 'dickobraz',
                     title: 'Pinďouří omalovánky',
                     url: 'https://www.dickobraz.cz/p/omalovanky-pro-dospele-dickobraz#130',
-                    img: 'https://dickobraz-cz.s51.cdn-upgates.com/_cache/6/c/6c4b132468fe78c4b21c948b9430718b-dickobraz2.jpg'
+                    emoji: '🍆'
                 },
                 {
                     id: 'odnasravaci',

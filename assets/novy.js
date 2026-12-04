@@ -270,7 +270,9 @@
             a.rel = 'noopener';
             // Odkazy mimo DickObraz (rozhovor, knížka, partneři) jsou tmavé, ať se odliší.
             a.className = 'odkaz' + (link.noUtm || link.color ? ' tmavy' : '');
-            if (link.img) {
+            if (link.emoji) {
+                a.appendChild(el('span', 'emoji', link.emoji));
+            } else if (link.img) {
                 var img = el('img');
                 img.src = link.img;
                 img.alt = '';
