@@ -12,6 +12,15 @@ window.SITE_CONFIG = {
         konec: '2026-11-29T23:59:59+01:00',
         url: 'https://blackfriday.dickobraz.cz/'
     },
+    // Vánoce: vánoční vzhled + blok „Doprava zdarma“ místo formuláře na e-mail.
+    // Po "konec" se stránka sama vrátí do běžného vzhledu. Vypnout dřív: zapnuto: false.
+    // "stranky": na kterých stránkách se to ukazuje (znacka = links., tomas = tomas.).
+    vanoce: {
+        zapnuto: true,
+        konec: '2026-12-20T23:59:59+01:00',
+        url: 'https://xmas.dickobraz.cz/',
+        stranky: ['znacka']
+    },
     pages: {
         // links.dickobraz.cz - mluví značka, ne osoba
         znacka: {

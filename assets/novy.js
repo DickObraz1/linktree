@@ -37,7 +37,7 @@
         'dickobraz.cz', 'www.dickobraz.cz',
         'dickobraz.com', 'www.dickobraz.com',
         'kartybezcenzury.cz', 'www.kartybezcenzury.cz',
-        'blackfriday.dickobraz.cz'
+        'blackfriday.dickobraz.cz', 'xmas.dickobraz.cz'
     ];
     var UTM_SOURCE = page === 'x' ? 'x' : 'instagram';
 
@@ -124,8 +124,16 @@
     var bfKonec = BF ? new Date(BF.konec).getTime() : 0;
     function bfBezi() { return !!(BF && BF.zapnuto && Date.now() < bfKonec); }
 
+    var VA = window.SITE_CONFIG.vanoce;
+    var vaKonec = VA ? new Date(VA.konec).getTime() : 0;
+    function vanoceBezi() {
+        return !!(VA && VA.zapnuto && Date.now() < vaKonec && (VA.stranky || []).indexOf(page) !== -1 && !bfBezi());
+    }
+
     function renderPaska(root) {
-        var txt = bfBezi() ? 'Black Friday · −25 % na všechno · Pozor sleva · ' : 'DickObraz · 18+ · Sprostý dárky · ';
+        var txt = bfBezi() ? 'Black Friday · −25 % na všechno · Pozor sleva · '
+            : vanoceBezi() ? 'Doprava zdarma · Dorazí do Vánoc · Bez kódu · '
+            : 'DickObraz · 18+ · Sprostý dárky · ';
         var p = el('div', 'paska');
         p.setAttribute('aria-hidden', 'true');
         p.appendChild(el('div', '', new Array(9).join(txt)));
@@ -219,9 +227,10 @@
     }
 
     function dve(n) { return (n < 10 ? '0' : '') + n; }
-    function odpocet(cil) {
+    function odpocet(cil, konec) {
+        konec = konec || bfKonec;
         function tik() {
-            var z = Math.max(0, bfKonec - Date.now());
+            var z = Math.max(0, konec - Date.now());
             if (!z) { location.reload(); return; }
             var d = Math.floor(z / 864e5), h = Math.floor(z / 36e5) % 24, m = Math.floor(z / 6e4) % 60, s = Math.floor(z / 1e3) % 60;
             cil.textContent = (d ? d + ' d ' : '') + dve(h) + ':' + dve(m) + ':' + dve(s);
@@ -255,8 +264,42 @@
         return wrap;
     }
 
+    // Vánoční blok: doprava zdarma bez kódu, odkaz na xmas.dickobraz.cz.
+    function vanoceBox() {
+        var wrap = el('section', 'bf xm');
+        wrap.appendChild(el('div', 'bf-stitek', 'Do 20. 12.'));
+        var darek1 = el('img', 'xm-darek xm-d1'); darek1.src = '/assets/xmas/darek.svg'; darek1.alt = '';
+        var darek2 = el('img', 'xm-darek xm-d2'); darek2.src = '/assets/xmas/darek2.svg'; darek2.alt = '';
+        wrap.appendChild(darek1);
+        wrap.appendChild(darek2);
+        wrap.appendChild(el('h2', 'pix', 'Doprava<br><b>zdarma</b>'));
+        wrap.appendChild(el('p', '', 'Na <strong>Karty bez cenzury</strong> nebo na <strong>jakékoliv 3 omalovánky</strong>. Bez kódu, v košíku se odemkne sama.'));
+        wrap.appendChild(el('p', 'xm-garance', '🎄 Objednáš do 20. 12., dorazí do Vánoc.'));
+        var cas = el('p', 'bf-cas', 'Končí za <b></b>');
+        wrap.appendChild(cas);
+        odpocet(cas.querySelector('b'), vaKonec);
+        var a = document.createElement('a');
+        a.href = withUtm(VA.url, 'vanoce');
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.className = 'bf-cta';
+        a.textContent = 'Vybrat dárky →';
+        a.addEventListener('click', function () { trackClick('vanoce'); });
+        wrap.appendChild(a);
+        wrap.appendChild(el('p', 'xm-male', 'Platí při výběru přepravy GLS. Nelze kombinovat s jinými akcemi ani slevami.'));
+        return wrap;
+    }
+
+    // Pixelový Santa se sobem-lilkem, co přeletí přes stránku.
+    function renderSanta() {
+        var s = el('div', 'x-santa', '<img src="/assets/xmas/sane.svg" alt=""><img src="/assets/xmas/sob.svg" alt="" class="x-sob">');
+        s.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(s);
+    }
+
     function renderDiscount(root) {
         if (bfBezi()) { root.appendChild(bfBox()); return; }
+        if (vanoceBezi()) { root.appendChild(vanoceBox()); return; }
         if (config.emailCapture) root.appendChild(emailCaptureBox(config.emailCapture));
         else if (config.discount) root.appendChild(kodBox(config.discount));
     }
@@ -323,13 +366,15 @@
         if (!container) return;
 
         var isMobile = window.innerWidth <= 640;
+        // O Vánocích padá sníh (a sem tam lilek).
+        var snih = vanoceBezi();
         var bgCount = isMobile ? 25 : 100;
         var fgCount = isMobile ? 18 : 80;
 
         for (var i = 0; i < bgCount; i++) {
             var epBg = document.createElement('div');
-            epBg.innerText = '🍆';
-            epBg.className = 'falling-eggplant falling-eggplant-bg';
+            epBg.innerText = snih ? '' : '🍆';
+            epBg.className = 'falling-eggplant falling-eggplant-bg' + (snih ? ' vlocka' : '');
             epBg.style.left = Math.random() * 100 + 'vw';
             epBg.style.fontSize = Math.random() * 20 + 20 + 'px';
             epBg.style.animationDuration = Math.random() * 2.5 + 2.5 + 's';
@@ -340,8 +385,8 @@
 
         for (var j = 0; j < fgCount; j++) {
             var epFg = document.createElement('div');
-            epFg.innerText = '🍆';
-            epFg.className = 'falling-eggplant falling-eggplant-fg';
+            epFg.innerText = snih ? (j % 6 ? '' : '🍆') : '🍆';
+            epFg.className = 'falling-eggplant falling-eggplant-fg' + (snih && j % 6 ? ' vlocka' : '');
             epFg.style.left = Math.random() * 100 + 'vw';
             epFg.style.fontSize = Math.random() * 30 + 40 + 'px';
             epFg.style.animationDuration = Math.random() * 1.5 + 1 + 's';
@@ -403,6 +448,11 @@
 
     // ---------- Start ----------
     window.addEventListener('DOMContentLoaded', function () {
+        if (vanoceBezi()) {
+            document.documentElement.classList.add('xmas');
+            document.querySelector('meta[name=theme-color]').setAttribute('content', '#0a2117');
+            if (!reducedMotion) renderSanta();
+        }
         renderPaska(document.getElementById('page-content'));
         render();
         doodle = document.getElementById('doodle-char');

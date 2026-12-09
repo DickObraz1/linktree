@@ -105,3 +105,48 @@ footer{align-self:center;margin-top:18px;font-size:10px;letter-spacing:.12em;tex
   #lilek-layer,#doodle-char,#gyro-btn{display:none!important}
   .paska div{animation:none}
 }
+
+/* ================= VÁNOCE (html.xmas, zapíná se v config.js → vanoce) ================= */
+@font-face{font-family:Pixel;src:url(/assets/fonts/tiny5-latin-ext.woff2) format("woff2");unicode-range:U+0100-024F;font-display:swap}
+@font-face{font-family:Pixel;src:url(/assets/fonts/tiny5-latin.woff2) format("woff2");font-display:swap}
+html.xmas{--k:#0a2117;--k2:#0f2d20;--k3:#14402c;--y:#ffc93c;--yt:#c98b10;--cer:#e0262f;--cer2:#a3161d;--K:#140f0d}
+html.xmas body{background:linear-gradient(#061810 0%,#0a2117 45%,#103223 100%) fixed var(--k)}
+html.xmas body:after{opacity:.25}
+html.xmas .pix{font-family:Pixel,monospace;font-weight:400;line-height:.95;letter-spacing:.01em}
+html.xmas .paska{background:var(--cer);color:#fff;border-color:var(--K)}
+html.xmas .paska div{font-family:Pixel,monospace;font-size:17px;letter-spacing:.06em;padding:6px 0 5px}
+html.xmas .hero{margin-top:96px}
+html.xmas .hero h1{font-family:Pixel,monospace;text-transform:none;font-size:clamp(52px,15vw,72px);text-shadow:4px 4px 0 var(--cer),8px 8px 0 var(--K)}
+html.xmas .vek{border-color:var(--y);color:var(--y)}
+html.xmas .odkaz .t{font-family:Pixel,monospace;font-size:20px;text-transform:none;letter-spacing:.01em}
+html.xmas .odkaz .s{font-family:Pixel,monospace}
+html.xmas .odkaz img{border-color:var(--K)}
+html.xmas .eshop{font-family:Pixel,monospace}
+html.xmas #doodle-char{filter:drop-shadow(0 0 14px rgba(255,201,60,.5))}
+html.xmas .falling-eggplant-fg{opacity:.55}
+.vlocka{width:.16em;height:.16em;background:#f4f8fb}
+.falling-eggplant-bg.vlocka{filter:none;opacity:.35}
+
+/* vánoční blok */
+.bf.xm{background:var(--k3);border:0;border-radius:0;margin:34px 4px 0;padding:26px 18px 16px;
+  box-shadow:4px 0 0 var(--y),-4px 0 0 var(--y),0 4px 0 var(--y),0 -4px 0 var(--y),10px 12px 0 rgba(0,0,0,.4)}
+.xm .bf-stitek{background:var(--cer);color:#fff;border-radius:0;font:400 15px/1.2 Pixel,monospace;padding:5px 10px 4px;box-shadow:3px 3px 0 var(--K)}
+.xm h2{font-size:clamp(46px,14vw,62px);color:#fff;text-shadow:4px 4px 0 var(--cer),8px 8px 0 var(--K)}
+.xm h2 b{color:var(--y);font-weight:400}
+.xm p{color:#e3efe7}
+.xm p strong{color:var(--y)}
+.xm .xm-garance{font-weight:700;color:#fff}
+.xm .bf-cas b{font-family:Pixel,monospace;font-size:24px}
+.xm .bf-cta{background:var(--cer);color:#fff;border-radius:0;font:400 24px/1 Pixel,monospace;text-transform:none;box-shadow:inset -4px -5px 0 var(--cer2),inset 4px 4px 0 #ff6a6a,0 6px 0 var(--K)}
+.xm .bf-cta:active{box-shadow:inset -4px -5px 0 var(--cer2),inset 4px 4px 0 #ff6a6a,0 1px 0 var(--K)}
+.xm .xm-male{font-size:10.5px;color:#9fb9aa;margin-top:10px}
+.xm-darek{position:absolute;width:44px;image-rendering:pixelated}
+.xm-d1{left:-14px;top:-22px;transform:rotate(-14deg)}
+.xm-d2{right:-12px;bottom:58px;width:36px;transform:rotate(16deg)}
+
+/* Santa přelétá nahoře */
+.x-santa{position:fixed;top:44px;left:0;z-index:3;display:flex;align-items:flex-start;pointer-events:none;animation:santaLet 14s linear infinite;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+.x-santa img{width:132px;height:auto;image-rendering:pixelated}
+.x-santa .x-sob{width:96px;margin:-3px 0 0 -3px}
+@keyframes santaLet{0%{transform:translateX(-260px)}100%{transform:translateX(calc(100vw + 20px))}}
+@media (prefers-reduced-motion:reduce){.x-santa{display:none}}
