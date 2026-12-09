@@ -115,7 +115,7 @@ html.xmas body:after{opacity:.25}
 html.xmas .pix{font-family:Pixel,monospace;font-weight:400;line-height:.95;letter-spacing:.01em}
 html.xmas .paska{background:var(--cer);color:#fff;border-color:var(--K)}
 html.xmas .paska div{font-family:Pixel,monospace;font-size:17px;letter-spacing:.06em;padding:6px 0 5px}
-html.xmas .hero{margin-top:96px}
+html.xmas .hero{margin-top:118px}
 html.xmas .hero h1{font-family:Pixel,monospace;text-transform:none;font-size:clamp(52px,15vw,72px);text-shadow:4px 4px 0 var(--cer),8px 8px 0 var(--K)}
 html.xmas .vek{border-color:var(--y);color:var(--y)}
 html.xmas .odkaz .t{font-family:Pixel,monospace;font-size:20px;text-transform:none;letter-spacing:.01em}
@@ -145,7 +145,7 @@ html.xmas .falling-eggplant-fg{opacity:.55}
 .xm-d2{right:-12px;bottom:58px;width:36px;transform:rotate(16deg)}
 
 /* Santa přelétá nahoře */
-.x-santa{position:fixed;top:44px;left:0;z-index:3;display:flex;align-items:flex-start;pointer-events:none;animation:santaLet 14s linear infinite;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+.x-santa{position:fixed;top:78px;left:0;z-index:3;display:flex;align-items:flex-start;pointer-events:none;animation:santaLet 14s linear infinite;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
 .x-santa img{width:132px;height:auto;image-rendering:pixelated}
 .x-santa .x-sob{width:96px;margin:-3px 0 0 -3px}
 @keyframes santaLet{0%{transform:translateX(-260px)}100%{transform:translateX(calc(100vw + 20px))}}
