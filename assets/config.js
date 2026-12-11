@@ -43,6 +43,12 @@ window.SITE_CONFIG = {
                     emoji: '🍆'
                 },
                 {
+                    id: 'vulva',
+                    title: 'VULVA omalovánky',
+                    url: 'https://www.dickobraz.cz/p/omalovanky-pro-dospele-pichobraz',
+                    emoji: '🍑'
+                },
+                {
                     id: 'odnasravaci',
                     title: 'Odnasrávací omalovánky',
                     url: 'https://www.dickobraz.cz/p/fuck-me-neser-odnasravaci-omalovanky',
